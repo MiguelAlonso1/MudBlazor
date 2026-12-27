@@ -24,6 +24,13 @@ namespace MudBlazor.Charts
             base.OnInitialized();
         }
 
+        protected override void OnParametersSet()
+        {
+            // ChartOptions can be set back to null after the first render.
+            ChartOptions ??= new DonutChartOptions();
+            base.OnParametersSet();
+        }
+
         public override void RebuildChart()
         {
             _paths.Clear();

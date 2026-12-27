@@ -36,6 +36,8 @@ public partial class Radar<T> : MudRadialChartBase<T, RadarChartOptions> where T
 
     protected override void OnParametersSet()
     {
+        // ChartOptions can be set back to null after the first render.
+        ChartOptions ??= new RadarChartOptions();
         base.OnParametersSet();
 
         // The browser doesn't raise mouseout for an element that is removed, so a hovered marker that is gone is cleared here.

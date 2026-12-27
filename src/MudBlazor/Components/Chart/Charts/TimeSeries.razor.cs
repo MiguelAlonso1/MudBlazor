@@ -45,6 +45,13 @@ partial class TimeSeries<T> : MudAxisLineChartBase<T, TimeSeriesChartOptions> wh
         base.OnInitialized();
     }
 
+    protected override void OnParametersSet()
+    {
+        // ChartOptions can be set back to null after the first render.
+        ChartOptions ??= new TimeSeriesChartOptions();
+        base.OnParametersSet();
+    }
+
     public override void RebuildChart()
     {
         if (IsOverlayChart && SharedData is null)

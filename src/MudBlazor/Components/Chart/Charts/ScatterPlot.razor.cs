@@ -39,6 +39,13 @@ partial class ScatterPlot<T> : MudAxisLineChartBase<T, ScatterPlotChartOptions> 
         base.OnInitialized();
     }
 
+    protected override void OnParametersSet()
+    {
+        // ChartOptions can be set back to null after the first render.
+        ChartOptions ??= new ScatterPlotChartOptions();
+        base.OnParametersSet();
+    }
+
     public override void RebuildChart()
     {
         Series = (ChartContainer != null && ChartReference is MudChart<T>)

@@ -3,7 +3,9 @@
 // See the LICENSE file in the project root for more information.
 
 using AwesomeAssertions;
+using Bunit;
 using MudBlazor.Charts;
+using MudBlazor.Services;
 using NUnit.Framework;
 
 namespace MudBlazor.UnitTests.Charts;
@@ -11,6 +13,46 @@ namespace MudBlazor.UnitTests.Charts;
 [TestFixture]
 public class ChartOptionsTests
 {
+    [Test]
+    public Task DonutFallsBackToDefaultOptions() => AssertFallsBackToDefaultOptions<Donut<double>, DonutChartOptions>();
+
+    [Test]
+    public Task PieFallsBackToDefaultOptions() => AssertFallsBackToDefaultOptions<Pie<double>, PieChartOptions>();
+
+    [Test]
+    public Task RadarFallsBackToDefaultOptions() => AssertFallsBackToDefaultOptions<Radar<double>, RadarChartOptions>();
+
+    [Test]
+    public Task RoseFallsBackToDefaultOptions() => AssertFallsBackToDefaultOptions<Rose<double>, RoseChartOptions>();
+
+    [Test]
+    public Task StackedBarFallsBackToDefaultOptions() => AssertFallsBackToDefaultOptions<StackedBar<double>, StackedBarChartOptions>();
+
+    [Test]
+    public Task ScatterPlotFallsBackToDefaultOptions() => AssertFallsBackToDefaultOptions<ScatterPlot<double>, ScatterPlotChartOptions>(
+        new ChartData<double>(new (double, double)[] { (1, 10), (2, 40) }));
+
+    [Test]
+    public Task TimeSeriesFallsBackToDefaultOptions() => AssertFallsBackToDefaultOptions<TimeSeries<double>, TimeSeriesChartOptions>();
+
+    // Setting ChartOptions back to null after the first render must use the defaults, not throw.
+    private static async Task AssertFallsBackToDefaultOptions<TChart, TOptions>(ChartData<double> data = null!)
+        where TChart : MudChartBase<double, TOptions>
+        where TOptions : class, IChartOptions, new()
+    {
+        await using var context = new Bunit.BunitContext();
+        context.JSInterop.Mode = Bunit.JSRuntimeMode.Loose;
+        context.Services.AddMudServices();
+        var series = new List<ChartSeries<double>> { new() { Name = "Series", Data = data ?? new double[] { 1, 2, 3 } } };
+
+        var comp = context.Render<TChart>(parameters => parameters
+            .Add(x => x.ChartSeries, series)
+            .Add(x => x.ChartOptions, new TOptions()));
+        await comp.SetParametersAndRenderAsync(parameters => parameters.Add(x => x.ChartOptions, (TOptions)null!));
+
+        comp.Instance.ChartOptions.Should().NotBeNull();
+    }
+
     [Test]
     public void SankeyChartOptions_Defaults_AreExpected()
     {

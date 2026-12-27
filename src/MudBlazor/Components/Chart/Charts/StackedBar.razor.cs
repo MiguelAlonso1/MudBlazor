@@ -44,6 +44,13 @@ namespace MudBlazor.Charts
             base.OnInitialized();
         }
 
+        protected override void OnParametersSet()
+        {
+            // ChartOptions can be set back to null after the first render.
+            ChartOptions ??= new StackedBarChartOptions();
+            base.OnParametersSet();
+        }
+
         public override void RebuildChart()
         {
             // shared plot points should be initialized before generating overlay charts
