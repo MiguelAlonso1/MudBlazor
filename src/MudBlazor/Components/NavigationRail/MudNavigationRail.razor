@@ -1,0 +1,14 @@
+﻿@namespace MudBlazor
+@inherits MudComponentBase
+
+<CascadingValue Value="this" IsFixed="true">
+    <nav class="@Classname" style="@Stylename" @attributes="UserAttributesOrNull">
+        @if (HeaderContent is not null)
+        {
+            <div class="mud-nav-rail-header">@HeaderContent</div>
+        }
+        <div class="mud-nav-rail-destinations">
+            @ChildContent
+        </div>
+    </nav>
+</CascadingValue>

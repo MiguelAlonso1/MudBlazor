@@ -1,0 +1,34 @@
+﻿@page "/components/navigationrail"
+
+<DocsPage>
+    <DocsPageHeader Title="Navigation Rail" Component="@nameof(MudNavigationRail)" />
+    <DocsPageContent>
+        <DocsPageSection>
+            <MudAlert Severity="Severity.Warning">Experimental component. Its API and appearance may change.</MudAlert>
+        </DocsPageSection>
+        <DocsPageSection>
+            <SectionHeader Title="Basic Usage">
+                <Description>Use a navigation rail for primary destinations on medium or larger layouts. Give the navigation landmark a name with aria-label when multiple navigation regions exist.</Description>
+            </SectionHeader>
+            <SectionContent Code="@nameof(NavigationRailBasicExample)" ShowCode="true">
+                <NavigationRailBasicExample />
+            </SectionContent>
+        </DocsPageSection>
+        <DocsPageSection>
+            <SectionHeader Title="Expanded Rail">
+                <Description>Set <CodeInline>Expanded</CodeInline> to display labels beside icons. The app controls expansion and placement; the rail neither opens a drawer nor changes the layout at a breakpoint.</Description>
+            </SectionHeader>
+            <SectionContent Code="@nameof(NavigationRailExpandedExample)">
+                <NavigationRailExpandedExample />
+            </SectionContent>
+        </DocsPageSection>
+        <DocsPageSection>
+            <SectionHeader Title="Links and Accessibility">
+                <Description>Items with an Href render native links, and their current state follows navigation. Items without an Href are selection buttons. Tab and Shift+Tab move focus, Enter activates links, and Enter or Space activates buttons. Provide aria-label for destinations without visible text.</Description>
+            </SectionHeader>
+            <SectionContent Code="@nameof(NavigationRailLinksExample)">
+                <NavigationRailLinksExample />
+            </SectionContent>
+        </DocsPageSection>
+    </DocsPageContent>
+</DocsPage>

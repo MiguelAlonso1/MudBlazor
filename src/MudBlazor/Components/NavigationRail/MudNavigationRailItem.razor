@@ -1,0 +1,39 @@
+﻿@namespace MudBlazor
+@inherits MudComponentBase
+
+@if (Destination is not null)
+{
+    <a class="@Classname" style="@Style" @attributes="UserAttributesOrNull"
+       href="@(IsDisabled ? null : Destination)" tabindex="@(IsDisabled ? "-1" : null)"
+       aria-disabled="@(IsDisabled ? "true" : null)" aria-current="@(Selected ? "page" : null)"
+       @onclick="OnActivatedAsync">
+        @ItemContent
+    </a>
+}
+else
+{
+    <button class="@Classname" style="@Style" @attributes="UserAttributesOrNull"
+            type="button" disabled="@IsDisabled" aria-current="@(Selected ? "true" : null)"
+            @onclick="OnActivatedAsync">
+        @ItemContent
+    </button>
+}
+
+@code {
+    private RenderFragment ItemContent => @<text>
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <span class="mud-nav-rail-indicator">
+                <MudBadge Dot="@BadgeParameters.Dot" Content="@BadgeParameters.Content"
+                          Color="@BadgeParameters.Color" Overlap="@BadgeParameters.Overlap"
+                          Visible="@(BadgeParameters.Dot || BadgeParameters.Content is not null)">
+                    <MudIcon Icon="@Icon" />
+                </MudBadge>
+            </span>
+        }
+        @if (!string.IsNullOrEmpty(Text))
+        {
+            <span class="mud-nav-rail-label">@Text</span>
+        }
+    </text>;
+}

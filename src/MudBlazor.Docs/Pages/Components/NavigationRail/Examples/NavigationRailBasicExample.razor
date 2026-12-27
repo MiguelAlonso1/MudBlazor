@@ -1,0 +1,14 @@
+﻿@namespace MudBlazor.Docs.Examples
+
+<div class="d-flex flex-wrap" style="max-width: 100%">
+    <MudNavigationRail aria-label="Primary destinations" OnSelectionChange="id => _selected = id">
+        <MudNavigationRailItem Text="Browse" Icon="@Icons.Material.Filled.Explore" />
+        <MudNavigationRailItem Text="Favorites" Icon="@Icons.Material.Filled.Favorite" />
+        <MudNavigationRailItem Text="Profile" Icon="@Icons.Material.Filled.Person" />
+    </MudNavigationRail>
+    <MudText Class="pa-4">Selected: @_selected</MudText>
+</div>
+
+@code {
+    private string _selected;
+}
