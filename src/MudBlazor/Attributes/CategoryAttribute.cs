@@ -427,6 +427,12 @@
             public const string Appearance = "Appearance";
         }
 
+        public static class Gauge
+        {
+            public const string Behavior = "Behavior";
+            public const string Appearance = "Appearance";
+        }
+
         public static class Popover
         {
             public const string Behavior = "Behavior";

@@ -1,0 +1,16 @@
+﻿@namespace MudBlazor.Docs.Examples
+
+<MudStack AlignItems="AlignItems.Center">
+    <MudGauge Value="68" Label="Temperature" ValueFormat="0 °C" Needle Size="Size.Large" Ranges="_ranges" aria-describedby="@_zonesId" />
+    <MudText id="@_zonesId" Typo="Typo.body2" Align="Align.Center">Below 50 °C: cool; 50–80 °C: warm; above 80 °C: hot.</MudText>
+</MudStack>
+
+@code {
+    private readonly string _zonesId = $"gauge-zones-{Guid.NewGuid():N}";
+    private readonly GaugeRange[] _ranges =
+    [
+        new(0, 50, Color.Success),
+        new(50, 80, Color.Warning),
+        new(80, 100, Color.Error)
+    ];
+}

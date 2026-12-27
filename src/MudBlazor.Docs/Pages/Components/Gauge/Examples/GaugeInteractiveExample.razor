@@ -1,0 +1,10 @@
+﻿@namespace MudBlazor.Docs.Examples
+
+<MudStack AlignItems="AlignItems.Center">
+    <MudGauge Value="_value" Label="Volume" />
+    <MudSlider T="double" @bind-Value="_value" aria-label="Set volume" />
+</MudStack>
+
+@code {
+    private double _value = 30;
+}

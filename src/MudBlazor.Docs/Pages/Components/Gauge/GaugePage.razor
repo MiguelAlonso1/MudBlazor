@@ -1,0 +1,52 @@
+﻿@page "/components/gauge"
+
+<DocsPage>
+    <DocsPageHeader Title="Gauge" Component="@nameof(MudGauge)" />
+
+    <DocsPageContent>
+        <DocsPageSection>
+            <SectionHeader Title="Basic">
+                <Description>Set <CodeInline>Value</CodeInline> and give the read-only gauge a meaningful <CodeInline>Label</CodeInline> so screen readers can identify the measurement. You can also supply <CodeInline>aria-label</CodeInline> or <CodeInline>aria-labelledby</CodeInline>. The gauge is not an input control.</Description>
+            </SectionHeader>
+            <SectionContent Code="@nameof(GaugeBasicExample)">
+                <GaugeBasicExample />
+            </SectionContent>
+        </DocsPageSection>
+
+        <DocsPageSection>
+            <SectionHeader Title="Ranges and needle">
+                <Description>Colored <CodeInline>Ranges</CodeInline> mark zones on the scale. Explain zone meanings in text, and associate that explanation using <CodeInline>aria-describedby</CodeInline> so the colors are not the only way to identify the zones.</Description>
+            </SectionHeader>
+            <SectionContent Code="@nameof(GaugeRangesExample)" ShowCode="false">
+                <GaugeRangesExample />
+            </SectionContent>
+        </DocsPageSection>
+
+        <DocsPageSection>
+            <SectionHeader Title="Shape">
+                <Description>Use <CodeInline>StartAngle</CodeInline> and <CodeInline>EndAngle</CodeInline> to change the arc. The gauge fits its container using the selected size; choose a larger size or shorter value format for lengthy labels and values.</Description>
+            </SectionHeader>
+            <SectionContent Code="@nameof(GaugeShapeExample)">
+                <GaugeShapeExample />
+            </SectionContent>
+        </DocsPageSection>
+
+        <DocsPageSection>
+            <SectionHeader Title="Loading">
+                <Description>Set <CodeInline>Loading</CodeInline> to retain the gauge size and show a skeleton without announcing a measurement. Set <CodeInline>LoadingContent</CodeInline> for a custom placeholder. While loading, the placeholder replaces <CodeInline>ChildContent</CodeInline>; do not put controls inside either content. A non-finite or inverted scale, or a missing (NaN) value, is presented as unavailable.</Description>
+            </SectionHeader>
+            <SectionContent Code="@nameof(GaugeLoadingExample)" ShowCode="false">
+                <GaugeLoadingExample />
+            </SectionContent>
+        </DocsPageSection>
+
+        <DocsPageSection>
+            <SectionHeader Title="Binding">
+                <Description>The gauge follows the value controlled by the separate slider. Focus and change the slider with touch or the keyboard; the read-only gauge itself does not need a tab stop.</Description>
+            </SectionHeader>
+            <SectionContent Code="@nameof(GaugeInteractiveExample)">
+                <GaugeInteractiveExample />
+            </SectionContent>
+        </DocsPageSection>
+    </DocsPageContent>
+</DocsPage>

@@ -384,6 +384,15 @@
   <data name="MudDialog_Close" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="MudGauge_Label" xml:space="preserve">
+    <value>Gauge</value>
+  </data>
+  <data name="MudGauge_Loading" xml:space="preserve">
+    <value>Loading gauge</value>
+  </data>
+  <data name="MudGauge_Unavailable" xml:space="preserve">
+    <value>Value unavailable</value>
+  </data>
   <data name="MudInput_Clear" xml:space="preserve">
     <value>Clear</value>
   </data>

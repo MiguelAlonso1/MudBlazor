@@ -1,0 +1,90 @@
+﻿@namespace MudBlazor
+@inherits MudComponentBase
+@using MudBlazor.Resources
+@inject InternalMudLocalizer Localizer
+
+@{
+    var showMeter = !Loading && HasMeasurement;
+    var fallbackLabel = Loading ? Localizer[LanguageResource.MudGauge_Loading] : Localizer[LanguageResource.MudGauge_Label];
+}
+<div aria-label="@(string.IsNullOrWhiteSpace(Label) ? fallbackLabel : Label)"
+     class="@Classname"
+     style="@Style"
+     @attributes="UserAttributesOrNull"
+     role="@(showMeter ? "meter" : "status")"
+     aria-busy="@(Loading ? "true" : "false")"
+     aria-valuemin="@(showMeter ? FormatAria(Min) : null)"
+     aria-valuemax="@(showMeter ? FormatAria(Max) : null)"
+     aria-valuenow="@(showMeter ? FormatAria(ClampedValue) : null)"
+     aria-valuetext="@(showMeter ? ValueText : null)">
+    @if (Loading)
+    {
+        <span class="mud-sr-only">@Localizer[LanguageResource.MudGauge_Loading]</span>
+        <div class="mud-gauge-loading-content">
+            @if (LoadingContent is not null)
+            {
+                @LoadingContent
+            }
+            else
+            {
+                <MudSkeleton Class="mud-gauge-skeleton" SkeletonType="SkeletonType.Circle" Width="100%" Height="100%" Animation="Animation.Wave" />
+            }
+        </div>
+    }
+    else
+    {
+        <svg class="mud-gauge-svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <path class="mud-gauge-track" d="@Arc(ValueRadius, EffectiveStartAngle, EffectiveStartAngle + Sweep)" fill="none" stroke-width="@Format(Thickness)" />
+            @if (HasValidScale && Ranges is not null)
+            {
+                @foreach (var range in Ranges)
+                {
+                    if (range is not null && double.IsFinite(range.From) && double.IsFinite(range.To))
+                    {
+                        var from = Fraction(range.From);
+                        var to = Fraction(range.To);
+                        if (to > from)
+                        {
+                            <path class="@($"mud-gauge-range mud-{range.Color.ToString().ToLowerInvariant()}-text")" d="@Arc(RangeRadius, EffectiveStartAngle + (from * Sweep), EffectiveStartAngle + (to * Sweep))" fill="none" stroke-width="@Format(RangeWidth)" />
+                        }
+                    }
+                }
+            }
+            @if (HasMeasurement && Fraction(Value) > 0)
+            {
+                <path class="mud-gauge-value" d="@Arc(ValueRadius, EffectiveStartAngle, EffectiveStartAngle + Sweep)" fill="none" stroke-width="@Format(Thickness)" pathLength="100" stroke-dasharray="@($"{Format(Fraction(Value) * 100)} 100")" />
+            }
+            @if (Needle && HasMeasurement)
+            {
+                <line class="mud-gauge-needle" x1="50" y1="50" x2="50" y2="@Format(50 - (ValueRadius * 0.85))" style="@NeedleStyle" />
+                <circle class="mud-gauge-pivot" cx="50" cy="50" r="4" />
+            }
+        </svg>
+        <div class="mud-gauge-content">
+            @if (!HasMeasurement)
+            {
+                <span class="mud-sr-only">@Localizer[LanguageResource.MudGauge_Unavailable]</span>
+                <span class="mud-gauge-value-text" aria-hidden="true">—</span>
+                @if (!string.IsNullOrWhiteSpace(Label))
+                {
+                    <span class="mud-gauge-label" dir="auto" title="@Label">@Label</span>
+                }
+            }
+            else if (ChildContent is not null)
+            {
+                @ChildContent
+            }
+            else
+            {
+                @if (ShowValue)
+                {
+                    <span class="mud-gauge-value-text" dir="auto">@ValueText</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Label))
+                {
+                    <span class="mud-gauge-label" dir="auto" title="@Label">@Label</span>
+                }
+            }
+        </div>
+    }
+</div>

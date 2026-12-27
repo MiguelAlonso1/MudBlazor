@@ -1,0 +1,17 @@
+﻿@namespace MudBlazor.Docs.Examples
+
+<MudStack AlignItems="AlignItems.Center">
+    <MudStack Row="true" Wrap="Wrap.Wrap" Justify="Justify.Center">
+        <MudGauge Value="72" Label="CPU" Loading="_loading" />
+        <MudGauge Value="54" Label="Memory" Loading="_loading">
+            <LoadingContent>
+                <MudText Typo="Typo.body2" Align="Align.Center">Waiting for memory data</MudText>
+            </LoadingContent>
+        </MudGauge>
+    </MudStack>
+    <MudSwitch T="bool" @bind-Value="_loading" Label="Loading" />
+</MudStack>
+
+@code {
+    private bool _loading = true;
+}
