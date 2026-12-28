@@ -80,6 +80,23 @@ namespace MudBlazor.UnitTests.Components
         }
 
         /// <summary>
+        /// Distinguishes the value and solid track by width rather than color alone.
+        /// </summary>
+        [TestCase(8, "4", "8")]
+        [TestCase(16, "8", "16")]
+        public void Gauge_SolidTrack_IsNarrowerThanValue(double strokeWidth, string trackWidth, string valueWidth)
+        {
+            var comp = Context.Render<MudGauge>(p => p.Add(x => x.Value, 40).Add(x => x.StrokeWidth, strokeWidth));
+
+            var track = comp.Find(".mud-gauge-track");
+            var value = comp.Find(".mud-gauge-value");
+            track.GetAttribute("stroke-width").Should().Be(trackWidth);
+            track.GetAttribute("stroke-dasharray").Should().BeNull();
+            value.GetAttribute("stroke-width").Should().Be(valueWidth);
+            track.GetAttribute("d").Should().Be(value.GetAttribute("d"));
+        }
+
+        /// <summary>
         /// Updates the drawn value when the parent changes the parameter.
         /// </summary>
         [Test]
@@ -257,7 +274,8 @@ namespace MudBlazor.UnitTests.Components
             var comp = Context.Render<MudGauge>(p => p.Add(x => x.Value, 50).Add(x => x.Needle, true)
                 .Add(x => x.StartAngle, input).Add(x => x.EndAngle, input).Add(x => x.StrokeWidth, input));
 
-            comp.Find(".mud-gauge-track").GetAttribute("stroke-width").Should().Be("8");
+            comp.Find(".mud-gauge-track").GetAttribute("stroke-width").Should().Be("4");
+            comp.Find(".mud-gauge-value").GetAttribute("stroke-width").Should().Be("8");
             comp.Find(".mud-gauge-needle").GetAttribute("style").Should().Contain("rotate(0deg)");
             comp.Markup.Should().NotContain("NaN").And.NotContain("Infinity");
         }

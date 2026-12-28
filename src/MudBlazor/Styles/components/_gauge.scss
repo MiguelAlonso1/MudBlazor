@@ -29,9 +29,8 @@
   }
 
   & .mud-gauge-track {
-    // Distinguish the unfilled track by pattern, not just color.
+    // The track is narrower than the value arc so their shapes distinguish them without color.
     stroke: var(--mud-palette-text-secondary);
-    stroke-dasharray: 3 2;
   }
 
   & .mud-gauge-range {
