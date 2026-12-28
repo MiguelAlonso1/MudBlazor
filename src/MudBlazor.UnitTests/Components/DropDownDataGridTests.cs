@@ -6,6 +6,8 @@ using Microsoft.Extensions.Localization;
 using Moq;
 using MudBlazor.Extensions;
 using MudBlazor.Resources;
+using MudBlazor.Services;
+using MudBlazor.UnitTests.Shared.Extensions;
 using NUnit.Framework;
 
 #nullable enable
@@ -264,4 +266,140 @@ public class DropDownDataGridTests : BunitTest
         provider.Find("[role=alert]").TextContent.Should().Be("Custom failure");
     }
 
+    /// <summary>
+    /// The selection clear button stays hidden while editing a search, and returns after dismissal.
+    /// </summary>
+    [Test]
+    public async Task SearchingHidesSelectionClearButton()
+    {
+        var provider = Context.Render<MudPopoverProvider>();
+        var changes = 0;
+        var component = Context.Render<MudDropDownDataGrid<string>>(p => p
+            .Add(x => x.Label, "Cities")
+            .Add(x => x.Value, "Paris")
+            .Add(x => x.Items, new[] { "Paris", "Madrid" })
+            .Add(x => x.Columns, Columns)
+            .Add(x => x.Clearable, true)
+            .Add(x => x.AllowFiltering, true)
+            .Add(x => x.ValueChanged, _ => changes++));
+
+        component.FindAll(".mud-input-clear-button").Should().ContainSingle();
+        await component.InvokeAsync(component.Instance.OpenMenuAsync);
+        await component.Find("input[role=combobox]").InputAsync("Madrid");
+
+        component.FindAll(".mud-input-clear-button").Should().BeEmpty();
+        component.Instance.GetState(x => x.Value).Should().Be("Paris");
+        await component.Find("input[role=combobox]").InputAsync("");
+        provider.FindAll("tbody tr").Should().HaveCount(2);
+        changes.Should().Be(0);
+
+        await component.InvokeAsync(component.Instance.CloseMenuAsync);
+        component.Find("input[role=combobox]").GetAttribute("value").Should().Be("Paris");
+        component.FindAll(".mud-input-clear-button").Should().ContainSingle();
+    }
+
+    /// <summary>
+    /// The focus-preserving mouse-down modifier belongs to the entire popup, and pager buttons still work.
+    /// </summary>
+    [Test]
+    public async Task PopupPreventsMouseDownDefaultAndPagerStillNavigates()
+    {
+        var provider = Context.Render<MudPopoverProvider>();
+        var component = Context.Render<MudDropDownDataGrid<string>>(p => p
+            .Add(x => x.Label, "Cities")
+            .Add(x => x.Items, new[] { "Paris", "Madrid" })
+            .Add(x => x.Columns, Columns)
+            .Add(x => x.PageSize, 1));
+
+        await component.InvokeAsync(component.Instance.OpenMenuAsync);
+        component.FindComponent<MudPopover>().Instance.UserAttributes["__internal_preventDefault_onmousedown"]
+            .Should().Be(true);
+        await provider.Find(".mud-dropdown-data-grid-pager button:last-child").ClickAsync();
+        provider.Find("tbody tr").TextContent.Should().Contain("Madrid");
+        component.Find("input[role=combobox]").GetAttribute("aria-expanded").Should().Be("true");
+    }
+
+    /// <summary>
+    /// Escape is intercepted while open, dismisses the grid, and can propagate after dismissal.
+    /// </summary>
+    [Test]
+    public async Task EscapeStopsPropagationOnlyWhilePopupIsOpen()
+    {
+        var keys = Context.AddKeyInterceptorService(Context.JSInterop.JSRuntime);
+        Context.Render<MudPopoverProvider>();
+        var changes = 0;
+        var component = Context.Render<MudDropDownDataGrid<string>>(p => p
+            .Add(x => x.Label, "Cities")
+            .Add(x => x.Columns, Columns)
+            .Add(x => x.Value, "Paris")
+            .Add(x => x.ValueChanged, _ => changes++));
+
+        await component.InvokeAsync(component.Instance.OpenMenuAsync);
+        KeyOptions EscapeOptions() => Context.JSInterop.Invocations["mudKeyInterceptor.updatekey"]
+            .Select(x => x.Arguments[1]).OfType<KeyOptions>().Last(x => x.Key == "Escape");
+        EscapeOptions().StopDown.Should().Be("key+none");
+        EscapeOptions().SubscribeDown.Should().BeTrue();
+
+        var elementId = component.Find(".mud-dropdown-data-grid").Id!;
+        await component.InvokeAsync(() => keys.DispatchAsync(elementId, KeyEventKind.Down, new KeyboardEventArgs { Key = "Escape" }));
+
+        component.Find("input[role=combobox]").GetAttribute("aria-expanded").Should().Be("false");
+        changes.Should().Be(0);
+        EscapeOptions().StopDown.Should().Be("none");
+        EscapeOptions().SubscribeDown.Should().BeFalse();
+    }
+
+    /// <summary>
+    /// A failed subsequent server page cannot advertise a stale total and users can return to the previous page.
+    /// </summary>
+    [Test]
+    public async Task ServerPageFailureClearsSummaryAndAllowsPreviousPage()
+    {
+        var provider = Context.Render<MudPopoverProvider>();
+        Task<GridData<string>> Load(DropDownDataGridState state, CancellationToken token) =>
+            state.Page == 0
+                ? Task.FromResult(new GridData<string> { Items = ["Paris", "Madrid"], TotalItems = 10 })
+                : Task.FromException<GridData<string>>(new InvalidOperationException("Request failed"));
+        var component = Context.Render<MudDropDownDataGrid<string>>(p => p
+            .Add(x => x.Label, "Cities")
+            .Add(x => x.Value, "Paris")
+            .Add(x => x.Columns, Columns)
+            .Add(x => x.PageSize, 2)
+            .Add(x => x.ServerData, Load));
+
+        await component.InvokeAsync(component.Instance.OpenMenuAsync);
+        provider.Find(".mud-dropdown-data-grid-pager [role=status]").TextContent.Should().Be("1-2 of 10");
+
+        await provider.Find(".mud-dropdown-data-grid-pager button:last-child").ClickAsync();
+        provider.Find("[role=alert]").TextContent.Should().NotBeNullOrWhiteSpace();
+        provider.Find(".mud-dropdown-data-grid-pager [role=status]").TextContent.Should().BeEmpty();
+        provider.Find(".mud-dropdown-data-grid-pager button:last-child").HasAttribute("disabled").Should().BeTrue();
+        component.Instance.GetState(x => x.Value).Should().Be("Paris");
+
+        await provider.Find(".mud-dropdown-data-grid-pager button:first-child").ClickAsync();
+        provider.FindAll("[role=alert]").Should().BeEmpty();
+        provider.Find(".mud-dropdown-data-grid-pager [role=status]").TextContent.Should().Be("1-2 of 10");
+    }
+
+    /// <summary>
+    /// Input appearance and focus settings reach the nested input and helper control.
+    /// </summary>
+    [Test]
+    public void InheritedInputSettingsAreForwarded()
+    {
+        Context.Render<MudPopoverProvider>();
+        var component = Context.Render<MudDropDownDataGrid<string>>(p => p
+            .Add(x => x.Label, "Cities")
+            .Add(x => x.Columns, Columns)
+            .Add(x => x.AutoFocus, true)
+            .Add(x => x.HelperText, "Choose a city")
+            .Add(x => x.HelperTextOnFocus, true)
+            .Add(x => x.ShrinkLabel, true));
+
+        var input = component.FindComponent<MudInput<string>>().Instance;
+        input.AutoFocus.Should().BeTrue();
+        input.ShrinkLabel.Should().BeTrue();
+        input.HelperTextOnFocus.Should().BeTrue();
+        component.FindComponent<MudInputControl>().Instance.HelperTextOnFocus.Should().BeTrue();
+    }
 }

@@ -36,6 +36,7 @@ public partial class MudDropDownDataGrid<[DynamicallyAccessedMembers(Dynamically
     private bool _disposed;
     private bool _keysRegistered;
     private bool _navigationKeys;
+    private bool _stopEscape;
     private bool _reloadRequired;
     private bool _preventSpace;
     private bool _preventClearShortcut;
@@ -129,7 +130,7 @@ public partial class MudDropDownDataGrid<[DynamicallyAccessedMembers(Dynamically
     public EventCallback<bool> OpenChanged { get; set; }
 
     /// <summary>
-    /// Displays a clear button to reset the selected value.
+    /// Displays a clear button to reset the selected value. The button is hidden while searching.
     /// </summary>
     [Parameter]
     [Category(CategoryTypes.FormComponent.Behavior)]
@@ -247,10 +248,11 @@ public partial class MudDropDownDataGrid<[DynamicallyAccessedMembers(Dynamically
                     new KeyOptions("ArrowDown", preventDown: "key+none"),
                     new KeyOptions("ArrowUp", preventDown: "key+none"),
                     new KeyOptions("Enter", preventDown: "key+none"),
-                    new KeyOptions("Escape"), new KeyOptions("Delete", preventDown: Clearable && CanInteract ? "key+alt" : "none"),
+                    new KeyOptions("Escape", subscribeDown: _openState.Value, stopDown: _openState.Value ? "key+none" : "none"), new KeyOptions("Delete", preventDown: Clearable && CanInteract ? "key+alt" : "none"),
                     new KeyOptions("ArrowLeft"), new KeyOptions("ArrowRight"),
                     new KeyOptions("Home"), new KeyOptions("End"), new KeyOptions("PageUp"), new KeyOptions("PageDown"),
-                    new KeyOptions(" ", preventDown: AllowFiltering ? "none" : "key+none")), keys => { });
+                    new KeyOptions(" ", preventDown: AllowFiltering ? "none" : "key+none")), keys => keys.OnKeyDownLiteral("Escape", HandleKeyAsync));
+            _stopEscape = _openState.Value;
             _preventSpace = !AllowFiltering;
             _preventClearShortcut = Clearable && CanInteract;
             _keysRegistered = true;
@@ -267,6 +269,13 @@ public partial class MudDropDownDataGrid<[DynamicallyAccessedMembers(Dynamically
         {
             _preventClearShortcut = preventClearShortcut;
             await KeyInterceptorService.UpdateKeyAsync(_elementId, new KeyOptions("Delete", preventDown: _preventClearShortcut ? "key+alt" : "none"));
+        }
+
+        if (_keysRegistered && _stopEscape != _openState.Value)
+        {
+            _stopEscape = _openState.Value;
+            // While open, receive Escape through the key interceptor so it cannot bubble to a parent dialog.
+            await KeyInterceptorService.UpdateKeyAsync(_elementId, new KeyOptions("Escape", subscribeDown: _stopEscape, stopDown: _stopEscape ? "key+none" : "none"));
         }
 
         var navigation = _openState.Value && (ActiveCellExists || !AllowFiltering);
@@ -402,7 +411,10 @@ public partial class MudDropDownDataGrid<[DynamicallyAccessedMembers(Dynamically
         catch
         {
             if (ReferenceEquals(_loadCancellation, cancellation) && !cancellation.IsCancellationRequested)
+            {
+                _total = 0;
                 _loadFailed = true;
+            }
         }
         finally
         {

@@ -23,7 +23,7 @@
             <SectionHeader Title="Search and paging">
                 <Description>
                     Set <CodeInline>AllowFiltering</CodeInline> to search across local column values and a positive <CodeInline>PageSize</CodeInline> to page the results.
-                    Page Up and Page Down change the current page. Typing a search does not change the selection.
+                    Page Up and Page Down change the current page. Typing a search does not change the selection. The selection clear button is hidden while searching. Clear search text with the keyboard or dismiss the popup to restore the selected value.
                     Use text-only column selectors; editable or interactive cells are not supported.
                 </Description>
             </SectionHeader>
@@ -36,7 +36,7 @@
                 <Description>
                     Instead of <CodeInline>Items</CodeInline>, supply a <CodeInline>ServerData</CodeInline> function with a positive page size.
                     The function receives the search, zero-based page, page size and cancellation token. Return only that page and the total count of matching rows.
-                    Forward cancellation to the data source. The bound value remains independent of the loaded page.
+                    Forward cancellation to the data source. The bound value remains independent of the loaded page. If a request fails, the page count is hidden rather than showing the previous result count.
                 </Description>
             </SectionHeader>
             <SectionContent Code="@nameof(DropDownDataGridServerExample)" ShowCode="false">
