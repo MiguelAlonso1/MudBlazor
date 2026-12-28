@@ -2947,5 +2947,153 @@ namespace MudBlazor.UnitTests.Components
             var preventScroll = focusInvocation.Arguments.OfType<bool>().Single();
             preventScroll.Should().BeFalse();
         }
+
+        /// <summary>
+        /// #13282: a parent that replaces a committed value with the same value it stored last time still resets the displayed text.
+        /// </summary>
+        [Test]
+        [TestCase(false)]
+        [TestCase(true)]
+        public async Task ParentCoercesSameValueTwice_ShowsCoercedValueEachTime(bool immediate)
+        {
+            var comp = Context.Render<TextFieldCoercedValueTest>(p => p.Add(x => x.Immediate, immediate));
+            var field = comp.FindComponent<MudTextField<string>>().Instance;
+
+            await EnterAsync("test123");
+            comp.Find("input").GetAttribute("value").Should().Be("Incorrect?");
+
+            await EnterAsync("other1");
+
+            comp.Find("input").GetAttribute("value").Should().Be("Incorrect?");
+            field.GetState(x => x.Text).Should().Be("Incorrect?");
+            field.GetState(x => x.Value).Should().Be("Incorrect?");
+
+            Task EnterAsync(string text) => immediate
+                ? comp.Find("input").InputAsync(new ChangeEventArgs { Value = text })
+                : comp.Find("input").ChangeAsync(new ChangeEventArgs { Value = text });
+        }
+
+        /// <summary>
+        /// #13282: after a parent has coerced a value, an async parent that has not stored the next value yet keeps the typed text, and the stored value is shown once it completes.
+        /// </summary>
+        [Test]
+        public async Task ParentCoercedBeforeAndStoresAsync_KeepsTypedTextWhilePending()
+        {
+            var comp = Context.Render<TextFieldCoercedValueTest>();
+            await comp.Find("input").ChangeAsync(new ChangeEventArgs { Value = "a1" });
+            comp.Find("input").GetAttribute("value").Should().Be("Incorrect?");
+
+            var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            comp.Instance.Gate = gate;
+            var change = comp.Find("input").ChangeAsync(new ChangeEventArgs { Value = "hello" });
+
+            comp.Find("input").GetAttribute("value").Should().Be("hello");
+
+            gate.SetResult();
+            await change;
+
+            comp.Find("input").GetAttribute("value").Should().Be("hello");
+        }
+
+        /// <summary>
+        /// #13282: accepting a value in between does not stop later corrections from showing.
+        /// </summary>
+        [Test]
+        [TestCase(false)]
+        [TestCase(true)]
+        public async Task ParentAlternatesBetweenAcceptingAndCoercing_ShowsParentValueEachTime(bool immediate)
+        {
+            var comp = Context.Render<TextFieldCoercedValueTest>(p => p.Add(x => x.Immediate, immediate));
+            var field = comp.FindComponent<MudTextField<string>>().Instance;
+
+            foreach (var (typed, shown) in new[] { ("a1", "Incorrect?"), ("hello", "hello"), ("b1", "Incorrect?"), ("c1", "Incorrect?"), ("world", "world"), ("d1", "Incorrect?") })
+            {
+                if (immediate)
+                {
+                    await comp.Find("input").InputAsync(new ChangeEventArgs { Value = typed });
+                }
+                else
+                {
+                    await comp.Find("input").ChangeAsync(new ChangeEventArgs { Value = typed });
+                }
+
+                comp.Find("input").GetAttribute("value").Should().Be(shown, "typed {0}", typed);
+                field.GetState(x => x.Value).Should().Be(shown, "typed {0}", typed);
+            }
+        }
+
+        /// <summary>
+        /// #13282: when async calls overlap, the input ends on the value the parent stored last, whichever call completes first.
+        /// </summary>
+        [Test]
+        [TestCase(false, "hi")]
+        [TestCase(true, "h")]
+        public async Task ParentCoercedBeforeAndCallsOverlap_EndsOnTheValueTheParentStoredLast(bool newerCompletesFirst, string expected)
+        {
+            var comp = Context.Render<TextFieldCoercedValueTest>(p => p.Add(x => x.Immediate, true));
+            var field = comp.FindComponent<MudTextField<string>>().Instance;
+            await comp.Find("input").InputAsync(new ChangeEventArgs { Value = "a1" });
+
+            var older = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            comp.Instance.Gate = older;
+            var olderChange = comp.Find("input").InputAsync(new ChangeEventArgs { Value = "h" });
+
+            var newer = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            comp.Instance.Gate = newer;
+            var newerChange = comp.Find("input").InputAsync(new ChangeEventArgs { Value = "hi" });
+
+            comp.Find("input").GetAttribute("value").Should().Be("hi");
+
+            var order = newerCompletesFirst
+                ? new[] { (newer, newerChange), (older, olderChange) }
+                : new[] { (older, olderChange), (newer, newerChange) };
+            foreach (var (gate, change) in order)
+            {
+                gate.SetResult();
+                await change;
+            }
+
+            comp.Find("input").GetAttribute("value").Should().Be(expected);
+            field.GetState(x => x.Value).Should().Be(expected);
+        }
+
+        /// <summary>
+        /// #13282: a debounced commit is corrected too, although it does not come from a DOM event.
+        /// </summary>
+        [Test]
+        public async Task ParentCoercesDebouncedValueTwice_ShowsCoercedValueEachTime()
+        {
+            var timeProvider = Context.AddFakeTimeProvider();
+            var comp = Context.Render<TextFieldCoercedValueTest>(p => p.Add(x => x.DebounceInterval, 100));
+            var field = comp.FindComponent<MudTextField<string>>().Instance;
+
+            foreach (var typed in new[] { "test123", "other1" })
+            {
+                await comp.Find("input").InputAsync(new ChangeEventArgs { Value = typed });
+                timeProvider.Advance(TimeSpan.FromMilliseconds(100));
+
+                await comp.WaitForAssertionAsync(() => comp.Find("input").GetAttribute("value").Should().Be("Incorrect?"));
+                field.GetState(x => x.Value).Should().Be("Incorrect?");
+            }
+        }
+
+        /// <summary>
+        /// #13282 and #14574: a conversion error after a correction keeps the unparsable text and the error.
+        /// </summary>
+        [Test]
+        public async Task ParentCoercedBefore_ConversionErrorKeepsTypedText()
+        {
+            var comp = Context.Render<TextFieldCoercedNumberTest>();
+            var field = comp.FindComponent<MudTextField<int>>().Instance;
+
+            await comp.Find("input").ChangeAsync(new ChangeEventArgs { Value = "200" });
+            await comp.Find("input").ChangeAsync(new ChangeEventArgs { Value = "300" });
+            comp.Find("input").GetAttribute("value").Should().Be("100");
+
+            await comp.Find("input").ChangeAsync(new ChangeEventArgs { Value = "abc" });
+
+            comp.Find("input").GetAttribute("value").Should().Be("abc");
+            field.ConversionError.Should().BeTrue();
+        }
     }
 }
