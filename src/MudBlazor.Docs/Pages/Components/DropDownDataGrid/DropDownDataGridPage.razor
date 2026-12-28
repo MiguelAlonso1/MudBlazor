@@ -1,0 +1,47 @@
+﻿@page "/components/dropdowndatagrid"
+
+<DocsPage>
+    <DocsPageHeader Title="Drop Down Data Grid" Component="@nameof(MudDropDownDataGrid<T>)">
+        <Description>
+            Select a single row using a dropdown with multiple text columns.
+        </Description>
+    </DocsPageHeader>
+    <DocsPageContent>
+        <DocsPageSection>
+            <SectionHeader Title="Single selection">
+                <Description>
+                    Supply rows through <CodeInline>Items</CodeInline>, column text selectors through <CodeInline>Columns</CodeInline> and bind <CodeInline>Value</CodeInline>.
+                    Use <CodeInline>ToStringFunc</CodeInline> to display a selected row in the input.
+                    Give the input a label. Use the arrow keys to navigate rows and columns, Enter to select, and Escape to dismiss without changing the value. When clearing is enabled, Alt+Delete clears the committed selection without typing a search.
+                </Description>
+            </SectionHeader>
+            <SectionContent Code="@nameof(DropDownDataGridBasicExample)">
+                <DropDownDataGridBasicExample />
+            </SectionContent>
+        </DocsPageSection>
+        <DocsPageSection>
+            <SectionHeader Title="Search and paging">
+                <Description>
+                    Set <CodeInline>AllowFiltering</CodeInline> to search across local column values and a positive <CodeInline>PageSize</CodeInline> to page the results.
+                    Page Up and Page Down change the current page. Typing a search does not change the selection. The selection clear button is hidden while searching. Clear search text with the keyboard or dismiss the popup to restore the selected value.
+                    Use text-only column selectors; editable or interactive cells are not supported.
+                </Description>
+            </SectionHeader>
+            <SectionContent Code="@nameof(DropDownDataGridSearchExample)" ShowCode="false">
+                <DropDownDataGridSearchExample />
+            </SectionContent>
+        </DocsPageSection>
+        <DocsPageSection>
+            <SectionHeader Title="Server data">
+                <Description>
+                    Instead of <CodeInline>Items</CodeInline>, supply a <CodeInline>ServerData</CodeInline> function with a positive page size.
+                    The function receives the search, zero-based page, page size and cancellation token. Return only that page and the total count of matching rows.
+                    Forward cancellation to the data source. The bound value remains independent of the loaded page. If a request fails, the page count is hidden rather than showing the previous result count.
+                </Description>
+            </SectionHeader>
+            <SectionContent Code="@nameof(DropDownDataGridServerExample)" ShowCode="false">
+                <DropDownDataGridServerExample />
+            </SectionContent>
+        </DocsPageSection>
+    </DocsPageContent>
+</DocsPage>

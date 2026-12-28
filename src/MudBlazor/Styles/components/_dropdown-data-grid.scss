@@ -1,0 +1,55 @@
+.mud-dropdown-data-grid {
+  min-width: 0;
+}
+
+.mud-dropdown-data-grid-popup {
+  overflow: auto;
+}
+
+.mud-dropdown-data-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+
+  th, td {
+    padding: 8px 12px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--mud-palette-divider);
+  }
+
+  @media (pointer: coarse) {
+    tbody td {
+      height: 44px;
+      box-sizing: border-box;
+    }
+  }
+
+  th {
+    text-align: start;
+    color: var(--mud-palette-text-secondary);
+    font-weight: 500;
+  }
+}
+
+.mud-dropdown-data-grid-row {
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--mud-palette-action-default-hover);
+  }
+}
+
+.mud-dropdown-data-grid-selected {
+  background-color: var(--mud-palette-primary-hover);
+}
+
+.mud-dropdown-data-grid-active-cell {
+  outline: 2px solid var(--mud-palette-primary);
+  outline-offset: -2px;
+}
+
+.mud-dropdown-data-grid-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

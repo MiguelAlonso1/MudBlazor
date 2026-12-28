@@ -1,0 +1,23 @@
+﻿@namespace MudBlazor.Docs.Examples
+
+<MudDropDownDataGrid T="string" Label="Choose an order" ServerData="LoadOrders" Columns="_columns"
+                     @bind-Value="_order" AllowFiltering="true" PageSize="5" Clearable="true" />
+
+@code {
+#nullable enable
+    private string? _order;
+    private readonly string[] _orders = Enumerable.Range(1, 25).Select(i => $"Order {i:000}").ToArray();
+    private readonly IReadOnlyList<DropDownDataGridColumn<string>> _columns =
+        [new("Order", order => order), new("Reference", order => order.Substring(6))];
+
+    private Task<GridData<string>> LoadOrders(DropDownDataGridState state, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var matching = _orders.Where(order => order.Contains(state.SearchText, StringComparison.OrdinalIgnoreCase)).ToArray();
+        return Task.FromResult(new GridData<string>
+        {
+            Items = matching.Skip(state.Page * state.PageSize).Take(state.PageSize),
+            TotalItems = matching.Length
+        });
+    }
+}

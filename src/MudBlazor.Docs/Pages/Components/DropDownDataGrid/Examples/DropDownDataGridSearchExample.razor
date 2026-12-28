@@ -1,0 +1,15 @@
+﻿@namespace MudBlazor.Docs.Examples
+
+<MudDropDownDataGrid T="City" Label="Choose a city" Items="_cities" Columns="_columns"
+                     ToStringFunc="@(city => city?.Name)" @bind-Value="_city"
+                     AllowFiltering="true" PageSize="2" Clearable="true" />
+
+@code {
+#nullable enable
+    private sealed record City(string Name, string Country);
+    private City? _city;
+    private readonly City[] _cities =
+        [new("Berlin", "Germany"), new("Paris", "France"), new("Madrid", "Spain"), new("Rome", "Italy")];
+    private readonly IReadOnlyList<DropDownDataGridColumn<City>> _columns =
+        [new("City", city => city.Name), new("Country", city => city.Country)];
+}

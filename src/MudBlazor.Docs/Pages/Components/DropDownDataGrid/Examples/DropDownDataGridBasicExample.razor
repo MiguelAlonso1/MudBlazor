@@ -1,0 +1,11 @@
+﻿@namespace MudBlazor.Docs.Examples
+
+<MudDropDownDataGrid T="string" Label="Choose a city" Items="_cities" Columns="_columns" @bind-Value="_city" Clearable="true" />
+
+@code {
+#nullable enable
+    private string? _city;
+    private readonly string[] _cities = ["Berlin", "Paris", "Madrid"];
+    private readonly IReadOnlyList<DropDownDataGridColumn<string>> _columns =
+        [new("City", city => city), new("Length", city => city.Length.ToString())];
+}

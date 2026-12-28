@@ -1,0 +1,90 @@
+﻿@namespace MudBlazor
+@typeparam T
+@inherits MudBaseInput<T>
+@using MudBlazor.Resources
+@using MudBlazor.Internal
+@inject InternalMudLocalizer Localizer
+
+<CascadingValue Name="SubscribeToParentForm" Value="false" IsFixed="true">
+    <div id="@_elementId" class="mud-dropdown-data-grid">
+        <MudInputControl Label="@Label" Variant="@Variant" FullWidth="@FullWidth" Margin="@Margin"
+                         Class="@Class" Style="@Style" Disabled="@GetDisabledState()" Required="@Required"
+                         Error="@HasErrors" ErrorId="@ErrorIdState.Value" ErrorText="@GetErrorText()"
+                         HelperText="@HelperText" HelperTextOnFocus="@HelperTextOnFocus" HelperId="@GetHelperId()" ForId="@InputElementId">
+            <InputContent>
+                <MudInput T="string" @ref="_input" InputId="@InputElementId" Value="@DisplayText"
+                          ValueChanged="@SearchChangedAsync" Immediate="true"
+                          Label="@Label" Variant="@Variant" Margin="@Margin" Placeholder="@Placeholder"
+                          Underline="@Underline" AutoFocus="@AutoFocus" ShrinkLabel="@ShrinkLabel" Disabled="@GetDisabledState()"
+                          Clearable="@(Clearable && HasValue(ReadValue) && CanInteract && !(_openState.Value && AllowFiltering))" OnClearButtonClick="@(_ => ClearSelectionAsync())"
+                          ReadOnly="@(!AllowFiltering || GetReadOnlyState())"
+                          Error="@HasErrors" ErrorId="@ErrorIdState.Value" HelperId="@GetHelperId()"
+                          HelperText="@HelperText" HelperTextOnFocus="@HelperTextOnFocus" Required="@Required"
+                          Adornment="Adornment.End" AdornmentIcon="@(_openState.Value ? Icons.Material.Filled.ArrowDropUp : Icons.Material.Filled.ArrowDropDown)"
+                          AdornmentAriaLabel="@Localizer[LanguageResource.MudBaseDatePicker_Open]"
+                          OnAdornmentClick="@ToggleAsync" OnKeyDown="@HandleKeyAsync" OnBlur="@HandleBlurAsync"
+                          @attributes="InputAttributes" @onclick="@(() => OpenMenuAsync())" />
+                <MudPopover Open="@_openState.Value" AnchorOrigin="Origin.BottomCenter" TransformOrigin="Origin.TopCenter"
+                            RelativeWidth="DropdownWidth.Adaptive" MaxHeight="MaxHeight" Class="mud-dropdown-data-grid-popup" @onmousedown:preventDefault>
+                    @if (_openState.Value)
+                    {
+                        <table id="@_popupId" role="grid" aria-readonly="true" aria-label="@(Label ?? InputAttributes.GetValueOrDefault("aria-label")?.ToString())" aria-labelledby="@(InputAttributes.GetValueOrDefault("aria-labelledby"))" aria-busy="@(_loading ? "true" : "false")"
+                               class="mud-dropdown-data-grid-table">
+                            <thead>
+                                <tr role="row">
+                                    @foreach (var column in Columns)
+                                    {
+                                        <th role="columnheader" scope="col">@column.Title</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var row = 0; row < _rows.Count; row++)
+                                {
+                                    var rowIndex = row;
+                                    var item = _rows[row];
+                                    <tr role="row" class="@RowClass(rowIndex)" aria-selected="@(IsSelected(item) ? "true" : "false")"
+                                        @onclick="@(() => CommitAsync(item))">
+                                        @for (var col = 0; col < Columns.Count; col++)
+                                        {
+                                            <td role="gridcell" id="@CellId(rowIndex, col)"
+                                                class="@(rowIndex == _activeRow && col == _activeColumn ? "mud-dropdown-data-grid-active-cell" : null)">
+                                                @Columns[col].Text(item)
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        @if (_loading)
+                        {
+                            <div class="pa-2" role="status">@Localizer[LanguageResource.MudDataGrid_Loading]</div>
+                        }
+                        else if (_loadFailed)
+                        {
+                            <div class="pa-2" role="alert">@(LoadErrorText ?? Localizer[LanguageResource.MudDropDownDataGrid_LoadError].ToString())</div>
+                        }
+                        else if (_rows.Count == 0)
+                        {
+                            <div class="pa-2" role="status">@(NoRecordsText ?? Localizer[LanguageResource.MudDropDownDataGrid_NoRecords].ToString())</div>
+                        }
+                        @if (_pageSizeState.Value > 0)
+                        {
+                            <div class="mud-dropdown-data-grid-pager">
+                                <MudIconButton Icon="@(RightToLeft ? Icons.Material.Filled.ChevronRight : Icons.Material.Filled.ChevronLeft)"
+                                               OnClick="@(() => ChangePageAsync(-1))" Disabled="@(_page == 0 || _loading)"
+                                               tabindex="-1" aria-label="@Localizer[LanguageResource.MudTablePager_PreviousPage]" />
+                                <span role="status">@(_loading || _loadFailed ? null : PageSummary)</span>
+                                <MudIconButton Icon="@(RightToLeft ? Icons.Material.Filled.ChevronLeft : Icons.Material.Filled.ChevronRight)"
+                                               OnClick="@(() => ChangePageAsync(1))" Disabled="@(!HasNextPage || _loading)"
+                                               tabindex="-1" aria-label="@Localizer[LanguageResource.MudTablePager_NextPage]" />
+                            </div>
+                        }
+                    }
+                </MudPopover>
+            </InputContent>
+        </MudInputControl>
+    </div>
+</CascadingValue>
+<MudOverlay Visible="@_openState.Value" AutoClose="true" Modal="false" LockScroll="false"
+            data-modeless-ignore-element-id="@_elementId" OnClosed="@(() => CloseMenuAsync())" />

@@ -456,6 +456,12 @@
   <data name="MudDataGridPager_AllItems" xml:space="preserve">
     <value>All</value>
   </data>
+  <data name="MudDropDownDataGrid_NoRecords" xml:space="preserve">
+    <value>No matching records</value>
+  </data>
+  <data name="MudDropDownDataGrid_LoadError" xml:space="preserve">
+    <value>Unable to load records</value>
+  </data>
   <data name="MudDataGridPager_InfoFormat" xml:space="preserve">
     <value>{0}-{1} of {2}</value>
   </data>
